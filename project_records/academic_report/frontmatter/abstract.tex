@@ -1,0 +1,9 @@
+\chapter*{Tóm tắt}
+\thispagestyle{empty}
+Đánh giá mức độ phù hợp giữa ảnh và mô tả văn bản là một bước hỗ trợ lựa chọn kết quả trong hệ thống sinh ảnh. Báo cáo nghiên cứu pipeline sử dụng CLIP đóng băng để trích đặc trưng, sau đó huấn luyện mô hình hồi quy Ridge và mạng perceptron đa lớp (MLP) dự đoán điểm từ 1 đến 5. Dữ liệu thực nghiệm gồm 9.598 cặp hợp lệ từ GenAI-Bench, được chia theo nhóm prompt nhằm hạn chế rò rỉ nội dung giữa các tập.
+
+\medskip
+MLP seed 42 đạt MAE 0,7738 trên validation và 0,7919 trên tập test gốc. Tuy nhiên, đánh giá ban đầu trên 20 ảnh ngoài cho MAE 1,4565 và tương quan Spearman âm, cho thấy giới hạn chuyển miền. Các thí nghiệm tiếp theo khảo sát đặc trưng tương tác, nhãn âm tổng hợp và quy tắc kết hợp điểm với BLIP-ITM. Trong đợt đánh giá dùng head tái huấn luyện, cổng BLIP tăng Spearman từ 0,4370 lên 0,4716 nhưng làm RMSE tăng; do đó cải thiện không đồng đều giữa các thước đo.
+
+\medskip
+Pipeline được tích hợp vào ứng dụng FastAPI--React, có kiểm thử và ảnh chụp giao diện với mô hình thật. Báo cáo công khai việc tái sử dụng tập test trong giai đoạn phát triển sau, đồng thời không sử dụng nhãn AI mô phỏng làm nhãn người chấm. Kết quả cho thấy hệ thống có giá trị hỗ trợ sàng lọc ảnh nhưng còn hạn chế về số lượng đối tượng, trạng thái và hiệu chỉnh điểm. Một bộ đánh giá mới có nhãn độc lập là điều kiện cần để củng cố kết luận tổng quát hóa.

@@ -1,0 +1,38 @@
+\chapter{Thông tin tái lập và truy xuất bằng chứng}\label{app:reproduction}
+Các artifact được sao lưu trong thư mục \texttt{evidence/} của gói báo cáo; tệp \texttt{sources.json} ánh xạ đường dẫn nguồn sang bản sao và SHA-256. Những bản sao này phục vụ đối chiếu số liệu, không chứa checkpoint lớn hoặc toàn bộ dataset. Script dựng hình và bảng ở repository giúp tái tạo tài sản báo cáo mà không chạy lại training.
+
+\section{Phiên bản dữ liệu và mô hình}\label{sec:versions}
+Dữ liệu gốc dùng revision \path{94e543b0801feade1419873335191de90b68d164}. Manifest đã review có SHA-256:
+\par\noindent{\footnotesize\path{4ed1e3c7909c81c239beaa2890f4adbcaef7545217e1d309a8b023e084182ca2}}\par
+Các định danh này phân biệt bộ dữ liệu đã chạy với một phiên bản mới có thể xuất hiện trên dịch vụ lưu trữ.
+
+\medskip
+CLIP ViT-B/32 dùng revision \path{3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268}. BLIP-ITM dùng revision \path{bed8ad38cb2d04a5a4bdf2d071b3c3c0a4aa724c}. Head gốc có định danh rút gọn \texttt{b8dba09efa0e}; head tái huấn luyện trong PR có định danh \texttt{a575abfed14d}. Bằng chứng web ghi phiên bản \path{mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d}.
+
+\medskip
+Mã ứng dụng đã merge được kiểm trong clone riêng tại commit:
+\par\noindent{\small\path{f22ee4034626fb37be2dd97caee6da7934073a16}}\par
+Root workspace vẫn có lịch sử khác và các thay đổi tài liệu đang soạn. Báo cáo không coi trạng thái root là bằng chứng rằng toàn bộ source web đã được fast-forward.
+
+\section{Môi trường và cách tái tạo hình}\label{sec:rebuild}
+Pipeline gốc ghi nhận Python 3.13.15 và PyTorch 2.8.0+cu126 trong môi trường Kaggle; T4 phục vụ trích đặc trưng. Các lần chạy local sử dụng môi trường Python của workspace. Môi trường dựng báo cáo được tách riêng, không thay dependency huấn luyện.
+
+\medskip
+Từ gốc repository, hai lệnh ngắn sau dựng lại bảng/biểu đồ từ log và chụp giao diện đang chạy. Lệnh chụp cần backend/frontend đã sẵn sàng và browser Playwright đã được cài. Chúng không thay thế việc khôi phục dataset/checkpoint để tái lập huấn luyện.
+\begin{verbatim}
+.venv/Scripts/python.exe -X utf8 code/scripts/build_report_assets.py
+node code/scripts/capture_report.mjs
+\end{verbatim}
+Repository tham chiếu là \url{https://github.com/hoan25/BaiqiL-GenAI-Bench}. Mã nguồn lớn được giữ trong repository; báo cáo chỉ trích thuật toán và những lệnh cần thiết.
+
+\section{Rubric và nguồn ảnh minh họa}\label{sec:rubric}
+Rubric người chấm xem xét đối tượng, số lượng, thuộc tính, quan hệ/vị trí, hành động/trạng thái và bối cảnh theo nội dung prompt. Điểm tổng thể 1 biểu thị sai lệch nghiêm trọng, 3 biểu thị đáp ứng một phần và 5 biểu thị phù hợp đầy đủ theo quan sát; mức 2 và 4 là các mức trung gian. Đây là hướng dẫn chấm của hồ sơ dự án, không phải hệ thống trọng số thành phần được mô hình tính riêng.
+
+\medskip
+Ảnh trên giao diện được người dùng khai báo tạo bằng Muse AI và cung cấp cho dự án. URL được khai báo là \url{https://muse.ai/}; hồ sơ chưa xác minh đầy đủ quyền tái phân phối từ điều khoản dịch vụ. Gói báo cáo chỉ dùng ảnh trong minh họa học phần, không tuyên bố quyền phân phối công khai toàn bộ bộ ảnh. Nhãn v2 mô phỏng được giữ tách khỏi nhãn người chấm.
+
+\section{Tình trạng bản thảo}\label{sec:draft-status}
+Đây là bản thảo có nội dung và số liệu từ hồ sơ hiện có. Logo, mẫu bìa, họ tên, mã sinh viên, học phần, giảng viên và lớp học phần đã được bổ sung theo thông tin người dùng cung cấp. Bảng phân công cần xác nhận theo đóng góp thật.
+
+\medskip
+Các thành viên cần rà soát nội dung, nguồn trích dẫn và số liệu trước khi nộp. Biên dịch thành công không thay thế việc thẩm định nội dung hoặc nghiệm thu của giảng viên.

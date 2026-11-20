@@ -1,0 +1,68 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[top=3.5cm,bottom=3cm,left=3.5cm,right=2cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,float,booktabs,array,tabularx}
+\usepackage{setspace,titlesec,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{bookmark}
+\usepackage[nottoc]{tocbibind}
+\onehalfspacing
+\setlength{\parindent}{1cm}
+\setlength{\emergencystretch}{2em}
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering\Large}{CHƯƠNG \thechapter}{8pt}{\Large}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình ảnh}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\SetAlgorithmName{Thuật toán}{Thuật toán}{Danh sách thuật toán}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\NA}{\textemdash}
+\input{metadata}
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\input{frontmatter/cover}
+\input{frontmatter/abstract}
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\pagestyle{fancy}
+\input{frontmatter/contribution}
+\tableofcontents
+\listoffigures
+\listoftables
+\input{frontmatter/glossary}
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/01_introduction}
+\input{chapters/02_background}
+\input{chapters/03_method}
+\input{chapters/04_system}
+\input{chapters/05_results}
+\input{chapters/06_conclusion}
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\appendix
+\input{chapters/appendix}
+\end{document}

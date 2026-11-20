@@ -1,0 +1,72 @@
+[
+  {
+    "source": "project_records/reports/results/G3_full_training_review.json",
+    "copy": "evidence/00_G3_full_training_review.json",
+    "sha256": "beb19e1a4f8a9929066680fa3df9f49546cdb3962bc11542d33e04c21a016d44"
+  },
+  {
+    "source": "project_records/reports/results/G7_holdout_seed42_20261027.json",
+    "copy": "evidence/01_G7_holdout_seed42_20261027.json",
+    "sha256": "0a19e88bda0f9f15ca2335df2266ca72e9544c5a69dd2c04f8d0d36b5254fcdb"
+  },
+  {
+    "source": "project_records/reports/results/G7_external20_evaluation_20261027.json",
+    "copy": "evidence/02_G7_external20_evaluation_20261027.json",
+    "sha256": "7163eac601f244c69ab32fe04b057b32a5176b38dcbca1bb668673a887739bcf"
+  },
+  {
+    "source": "project_records/reports/results/G7_merged_run_20261031.md",
+    "copy": "evidence/03_G7_merged_run_20261031.md",
+    "sha256": "23fddf38f3ab9f79f89033a53fe5e8ab7e7599d20e479c4c08df111c46761e8a"
+  },
+  {
+    "source": "project_records/reports/results/G7_cpu_benchmark_20261026.json",
+    "copy": "evidence/04_G7_cpu_benchmark_20261026.json",
+    "sha256": "51f6bd1a4356bd52d1c1f1061b582b116fe3d198a808690de6940fcd9509629d"
+  },
+  {
+    "source": "project_records/reports/results/G7_cpu_memory_benchmark_20261027.json",
+    "copy": "evidence/05_G7_cpu_memory_benchmark_20261027.json",
+    "sha256": "b5ffd449acacd9e6087b60e26487f8d919d4a5d4e2b4501974af10934d5e995d"
+  },
+  {
+    "source": "project_records/reports/results/G7_improvement_round1_20261029.md",
+    "copy": "evidence/06_G7_improvement_round1_20261029.md",
+    "sha256": "45bee8f6356268fd612adc6aa476e381ce98b1651938c93671e0e0b7e5a56e68"
+  },
+  {
+    "source": "project_records/reports/results/G7_improvement_round2_20261029.md",
+    "copy": "evidence/07_G7_improvement_round2_20261029.md",
+    "sha256": "832b933d62be1db2ab48e56bb57e1800538be697cc0ac64bf91f4499b06a4f78"
+  },
+  {
+    "source": "project_records/reports/results/G7_synthetic_ensembles_20261029.json",
+    "copy": "evidence/08_G7_synthetic_ensembles_20261029.json",
+    "sha256": "c42db8606fa422f02c83f9c621dce5f3bc1aeedbcc0dfd01b11ab93786ce8ffd"
+  },
+  {
+    "source": "project_records/reports/results/G7_v2_prompt_changes_20261030/result.json",
+    "copy": "evidence/09_result.json",
+    "sha256": "d8b40e35edd562e4bbcc3d0fc7cb682361b039e37c9f6f15c109b9501e09b3b9"
+  },
+  {
+    "source": ".cache/github-merged-20261031/project_records/reports/results/G7_itm_gate_holdout_20261030.md",
+    "copy": "evidence/10_G7_itm_gate_holdout_20261030.md",
+    "sha256": "55c8886edf6ed3335a2caffa848d264481770e04ea6a0909b23dc89dc6abbed1"
+  },
+  {
+    "source": ".cache/github-merged-20261031/project_records/reports/results/G7_itm_gate_holdout_20261030/result.json",
+    "copy": "evidence/11_result.json",
+    "sha256": "c7e1a2a0de19a4d252c7a7a6d6cc428d7ee5959921bcf9c38c18008e41db24bf"
+  },
+  {
+    "source": ".cache/github-merged-20261031/project_records/reports/results/G7_itm_gate_full_20261030.md",
+    "copy": "evidence/12_G7_itm_gate_full_20261030.md",
+    "sha256": "6d5b790d2109216694ef8fe2f84af7ae27663aca756c64936689831eedba0ba2"
+  },
+  {
+    "source": "project_records/result/tables/training_history_seed42.csv",
+    "copy": "evidence/13_training_history_seed42.csv",
+    "sha256": "e0882a9943a27274c5b5f8339c33bc423778cdd3562f7df3075c44de6471e430"
+  }
+]

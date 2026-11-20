@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "pages": 22,
+  "errors": [],
+  "pdf_sha256": "c1553ed9ecb94ea75d361ab558083470755c2f8d8dc58b73ede664e96e4b0c3d",
+  "engine": "Tectonic 0.17.0 / XeTeX",
+  "overleaf": "NOT_RUN",
+  "visual_review": "PASS: all 22 pages reviewed after blue title bar and footer update",
+  "live_demo": "NOT_RUN"
+}

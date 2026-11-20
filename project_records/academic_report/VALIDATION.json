@@ -1,0 +1,92 @@
+{
+  "static_status": "PASS",
+  "errors": [],
+  "compiler_status": "PASS",
+  "overleaf_status": "NOT_RUN",
+  "pdf_visual_review": "PASS_UPDATED_COVER_PAGE_1",
+  "tex_files": 18,
+  "bib_entries": 13,
+  "cited_keys": 13,
+  "labels": 65,
+  "references": 26,
+  "figures": 7,
+  "tables": 10,
+  "image_checks": [
+    {
+      "file": "web_apple.png",
+      "size": [
+        2715,
+        1050
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    },
+    {
+      "file": "web_apple_full.png",
+      "size": [
+        3840,
+        4116
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    },
+    {
+      "file": "web_count.png",
+      "size": [
+        2715,
+        1050
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    },
+    {
+      "file": "web_count_full.png",
+      "size": [
+        3840,
+        4116
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    },
+    {
+      "file": "web_mismatch.png",
+      "size": [
+        2715,
+        1050
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    },
+    {
+      "file": "web_mismatch_full.png",
+      "size": [
+        3840,
+        4116
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Administrative fields and actual contribution pending user input",
+    "Static checks do not establish LaTeX compilation or final layout"
+  ]
+}

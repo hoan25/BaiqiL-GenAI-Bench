@@ -1,0 +1,198 @@
+\chapter{Dữ liệu và phương pháp nghiên cứu}\label{chap:method}
+Một mô hình hồi quy nhỏ vẫn có thể cho kết quả sai nếu cặp ảnh--nhãn bị ghép nhầm, các prompt liên quan bị chia sang nhiều tập hoặc scaler sử dụng thông tin ngoài train. Vì vậy, pipeline của dự án xem dữ liệu, đặc trưng và checkpoint là một chuỗi phụ thuộc phải được kiểm tra liên tục.
+
+\medskip
+Chương này mô tả các bước đã triển khai từ tiếp nhận Parquet đến huấn luyện head và kết hợp BLIP-ITM. Các kỹ thuật kiểm soát tài nguyên và tái lập được trình bày cùng phương pháp để làm rõ cách thực nghiệm được thực hiện trong điều kiện Kaggle và máy cá nhân.
+
+\section{Nguồn dữ liệu và xây dựng mẫu}\label{sec:data}
+Dữ liệu chính lấy từ bản GenAI-Bench được phân phối trên Hugging Face~\cite{genaidata}. Dự án sử dụng 12 shard Parquet tại revision được ghi trong Phụ lục~\ref{app:reproduction}. Các tên tệp bắt đầu bằng \texttt{train-} là tên shard của nguồn, không phải tập train của thí nghiệm. Toàn bộ shard được hợp nhất về mặt logic trước khi tạo split.
+
+\medskip
+Một bản ghi prompt có ảnh từ nhiều mô hình sinh và các đánh giá tương ứng. Định danh cặp được xây dựng từ bộ ba gồm tên shard, vị trí dòng và tên mô hình sinh ảnh. Nếu chỉ dùng vị trí dòng, hai mẫu thuộc hai shard có thể trùng khóa; nếu chỉ dùng prompt, các ảnh của nhiều mô hình sẽ bị gộp sai. Khóa tổng hợp cho phép truy lại chính xác nguồn và đối chiếu thứ tự embeddings.
+
+\medskip
+Nhãn mục tiêu của cặp thứ $i$ là trung bình ba đánh giá có sẵn:
+\begin{equation}
+y_i=\frac{1}{3}\sum_{r=1}^{3}y_{ir},\qquad y_{ir}\in\{1,2,3,4,5\}.
+\label{eq:target}
+\end{equation}
+Trong đó $y_{ir}$ là điểm của người đánh giá thứ $r$ trong bộ dữ liệu nguồn. Điểm gốc và độ lệch chuẩn được giữ để không mất thông tin về bất đồng. Việc lấy trung bình cho phép đầu ra đích có giá trị không nguyên; nó không biến nhãn thứ bậc thành phép đo khách quan tuyệt đối.
+
+\medskip
+QA kiểm tra khả năng giải mã ảnh, cấu trúc nhãn, miền điểm, khóa cặp, ánh xạ mô hình và giá trị hữu hạn. Từ 9.600 cặp dự kiến, hai cặp bị loại vì không đáp ứng điều kiện nhãn: shard 1, dòng 97 của DALLE\_3 và dòng 118 của DeepFloyd\_I\_XL\_v1. Báo cáo không suy đoán giá trị gốc bị lỗi và không tự điền nhãn. Tổng 9.598 cặp hợp lệ được lưu trong manifest, tức bảng kê dữ liệu có định danh và thông tin split.
+
+\section{Chia tập theo nhóm và kiểm soát rò rỉ}\label{sec:split}
+Các ảnh sinh từ cùng prompt có chung nội dung yêu cầu, vì vậy chia ngẫu nhiên theo ảnh có thể làm một mô tả xuất hiện đồng thời ở train và test. Dự án chia theo nhóm prompt đã chuẩn hóa. Tất cả ảnh thuộc cùng nhóm được đưa vào một split, giúp đánh giá trên các prompt tách biệt với phần học.
+
+\medskip
+Implementation sắp thứ tự nhóm bằng SHA-256 của seed kết hợp chuỗi prompt, rồi phân bổ theo tỷ lệ 70/15/15. Cách này không phụ thuộc thứ tự đầu vào của manifest. Kiểm thử đảo thứ tự bản ghi cho cùng phép chia đã đạt. Kết quả trong Bảng~\ref{tab:split} cho thấy số cặp train giảm hai so với số lượng danh nghĩa do QA, còn số nhóm được giữ.
+\begin{table}[htbp]
+\centering
+\caption{Phân bố dữ liệu sau QA và chia tập theo prompt, seed 42.}
+\label{tab:split}
+\begin{tabular}{lrr}
+\toprule
+Tập & Nhóm prompt & Cặp ảnh--prompt\\
+\midrule
+Train & 1.120 & 6.718\\
+Validation & 240 & 1.440\\
+Test & 240 & 1.440\\
+\midrule
+Tổng & 1.600 & 9.598\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Không phát hiện prompt chuẩn hóa trùng xuyên split hoặc nhóm ảnh trùng checksum trong manifest theo kết quả QA. Kiểm tra gần trùng phát hiện hai cặp prompt cùng nằm trong train. Cặp mô tả bàn tay trên đầu và trên chân chó con được giữ vì khác nghĩa. Cặp mô tả bàn làm việc chỉ khác dấu phẩy được giữ nguyên bản ghi nguồn và split; quyết định này không tạo bằng chứng rò rỉ sang validation/test.
+
+\medskip
+Checksum của manifest được khóa trước thực nghiệm chính. Khi nhận artifact từ Kaggle, pipeline kiểm tra checksum và danh sách định danh trước khi tái sử dụng. Điều này tránh trường hợp embeddings và nhãn có cùng số dòng nhưng thuộc hai thứ tự hoặc hai phiên bản dữ liệu khác nhau.
+
+\section{Trích đặc trưng và quản lý tài nguyên}\label{sec:extraction}
+Pipeline trong Hình~\ref{fig:pipeline} tách rõ giai đoạn trích đặc trưng và học head. CLIP được nạp từ checkpoint local đã kiểm revision, chuyển sang chế độ đánh giá và tắt gradient. Ảnh được chuyển về RGB; bộ tiền xử lý đi kèm mô hình xử lý ảnh và token văn bản thống nhất giữa huấn luyện và suy luận.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.48cm, every node/.style={font=\small,align=center}, block/.style={draw,rounded corners,text width=10cm,minimum height=0.85cm}, >=Latex]
+\node[block] (d) {12 shard Parquet $\rightarrow$ QA $\rightarrow$ manifest khóa};
+\node[block,below=of d] (s) {Chia nhóm prompt: train / validation / test};
+\node[block,below=of s] (c) {CLIP ViT-B/32 đóng băng\\Ảnh và văn bản $\rightarrow$ hai vector 512 chiều};
+\node[block,below=of c] (h) {Nối đặc trưng $\rightarrow$ scaler fit chỉ trên train\\Huấn luyện Ridge / MLP; chọn bằng validation};
+\node[block,below=of h] (o) {Checkpoint + scaler + cấu hình + checksum};
+\node[block,below=of o] (g) {Suy luận: điểm MLP; tùy chọn cổng BLIP-ITM};
+\draw[->] (d)--(s);\draw[->] (s)--(c);\draw[->] (c)--(h);\draw[->] (h)--(o);\draw[->] (o)--(g);
+\end{tikzpicture}
+\caption{Pipeline thực nghiệm của dự án. Chỉ head và thống kê chuẩn hóa được fit từ train; CLIP và BLIP giữ trọng số pretrained.}
+\label{fig:pipeline}
+\end{figure}
+
+Vector văn bản và ảnh sau phép chiếu được chuẩn hóa L2. Đặt chúng lần lượt là $\mathbf t_i,\mathbf v_i\in\mathbb{R}^{512}$. Cosine được tính bằng tích vô hướng và chặn sai số số học về $[-1,1]$. Đặc trưng đầu vào head tuân theo đúng thứ tự trong mã nguồn:
+\begin{equation}
+\mathbf x_i=[\mathbf t_i;\mathbf v_i]\in\mathbb{R}^{1024}.
+\label{eq:concat}
+\end{equation}
+Thứ tự văn bản trước, ảnh sau phải giữ nguyên khi suy luận. Đổi thứ tự vẫn cho cùng kích thước tensor nhưng làm sai ý nghĩa trọng số đã học.
+
+\medskip
+Trích theo batch giúp kiểm soát bộ nhớ GPU, còn \texttt{inference\_mode} tránh lưu đồ thị gradient không cần thiết. Kết quả được chuyển về float32 trên CPU để lưu cùng khóa cặp, cosine và metadata. Pipeline kiểm số dòng, kích thước, giá trị NaN/Inf và tính chuẩn hóa trước khi nhận embeddings. Việc trích một lần rồi tái sử dụng cho nhiều seed giúp giảm chi phí so với chạy CLIP ở mọi epoch.
+
+\medskip
+Lần chạy gốc trích 9.598 cặp trên GPU T4 của Kaggle, với thời gian ghi nhận khoảng 256,17 giây. Đây là thời gian của đợt trích đặc trưng, không phải tổng thời gian tải dữ liệu và chuẩn bị môi trường. Việc đọc các shard và giải mã ảnh vẫn có công việc trên CPU. Giới hạn token của CLIP có thể cắt prompt dài, nên khả năng giữ đủ chi tiết cần được xem là một giới hạn của pipeline.
+
+\section{Chuẩn hóa và huấn luyện head}\label{sec:training}
+Với chiều đặc trưng $j$, thống kê được tính chỉ từ $n_{\mathrm{tr}}$ mẫu train:
+\begin{equation}
+\mu_j=\frac{1}{n_{\mathrm{tr}}}\sum_i x_{ij},\quad
+\sigma_j=\sqrt{\frac{1}{n_{\mathrm{tr}}}\sum_i(x_{ij}-\mu_j)^2},\quad
+\widetilde x_{ij}=\frac{x_{ij}-\mu_j}{s_j}.
+\label{eq:scaler}
+\end{equation}
+Trong đó $s_j=\sigma_j$ nếu $\sigma_j\ge 10^{-8}$, ngược lại $s_j=1$. Quy tắc tránh chia cho giá trị gần không. Cùng $\mu_j,s_j$ được áp dụng cho validation, test và web, không fit lại theo ảnh người dùng.
+
+\medskip
+Mean baseline dự đoán trung bình nhãn train. Ridge giải bài toán:
+\begin{equation}
+(\mathbf w^\ast,b^\ast)=
+\arg\min_{\mathbf w,b}\sum_{i\in\mathcal D_{\mathrm{tr}}}
+(y_i-\mathbf w^\top\widetilde{\mathbf x}_i-b)^2+\alpha\|\mathbf w\|_2^2.
+\label{eq:ridge}
+\end{equation}
+Trong đó $\alpha=1$ và intercept không bị phạt. Mã nguồn chọn giải hệ có kích thước nhỏ hơn khi số mẫu ít hơn số chiều; ở dữ liệu đầy đủ, hệ theo số chiều được sử dụng. Thống kê và phép giải CPU dùng độ chính xác float64 trước khi xuất trạng thái head float32. Điểm Ridge được chặn về 1--5 khi suy luận.
+
+\medskip
+MLP dùng 64 nút ẩn và ReLU. Gọi $\theta$ là các trọng số, hàm điểm và mất mát có dạng:
+\begin{equation}
+\hat y_i=1+4\,\mathrm{sigmoid}\left(
+\mathbf w_2^\top\mathrm{ReLU}(\mathbf W_1\widetilde{\mathbf x}_i+\mathbf b_1)+b_2
+\right),
+\label{eq:mlp}
+\end{equation}
+\begin{equation}
+\mathcal L(\theta)=\frac{1}{n_{\mathrm{tr}}}
+\sum_{i\in\mathcal D_{\mathrm{tr}}}(\hat y_i-y_i)^2.
+\label{eq:mse}
+\end{equation}
+Trong đó $\mathbf W_1$ biến đổi 1.024 chiều thành 64 chiều, còn lớp cuối đưa về một logit. Dạng đầu ra bảo đảm miền điểm mà không yêu cầu nhãn đầu ra nguyên.
+
+\medskip
+Huấn luyện head dùng toàn bộ tensor train trong mỗi bước cập nhật, tức full-batch, thay vì khẳng định có mini-batch SGD chưa được triển khai. Adam có learning rate 0,001. Sau mỗi bước, chương trình tính MAE validation và lưu bản sao trạng thái nếu cải thiện. Early stopping dừng khi không có cải thiện trong 15 epoch liên tiếp, với giới hạn 100 epoch. Sau vòng lặp, trạng thái tốt nhất được khôi phục; không dùng trọng số epoch cuối một cách mặc định.
+
+\medskip
+Thuật toán~\ref{alg:training} mô tả quy trình ở mức khái quát. Kiểm tra giá trị hữu hạn áp dụng cả cho loss và gradient để tránh xuất checkpoint hỏng khi lỗi số học phát sinh.
+\begin{algorithm}[htbp]
+\small
+\caption{Huấn luyện MLP từ embeddings đã kiểm tra}\label{alg:training}
+\KwIn{Manifest khóa, embeddings cùng thứ tự, seed, patience $P=15$}
+\KwOut{Head tốt nhất, scaler, lịch sử và báo cáo}
+Đối chiếu khóa cặp và tách train/validation theo manifest\;
+Fit $\mu,s$ chỉ trên train; khởi tạo MLP theo seed\;
+Đặt $m^\ast=+\infty$, số epoch không cải thiện $k=0$\;
+\For{$e=1$ \KwTo $100$}{
+Tính MSE full-batch; kiểm loss và gradient hữu hạn\;
+Cập nhật bằng Adam; tính MAE validation $m_e$\;
+\eIf{$m_e<m^\ast$}{
+Lưu bản sao trạng thái; đặt $m^\ast=m_e$, $k=0$\;
+}{
+$k\leftarrow k+1$\;
+}
+\If{$k\ge P$}{Dừng vòng lặp\;}
+}
+Khôi phục trạng thái tốt nhất; lưu checkpoint và scaler\;
+Nạp lại trên CPU; so sánh dự đoán và ghi checksum\;
+\end{algorithm}
+
+Ba seed 42, 43 và 44 được dùng cho khảo sát ổn định, trong đó seed 42 đã xác định là seed chính. Các head gốc được train bằng CPU trong Kaggle sau bước trích bằng T4. Phiên bản code bổ sung CUDA sau này không thay đổi lịch sử thiết bị của kết quả gốc. Khả năng chạy GPU là đặc tính triển khai, không tự chứng minh tăng độ chính xác.
+
+\section{Kết hợp BLIP-ITM và thí nghiệm mở rộng}\label{sec:gate}
+Gọi $z_0,z_1$ là logit không khớp và khớp của BLIP-ITM. Tín hiệu đối sánh và điểm kết hợp được định nghĩa:
+\begin{equation}
+q(I,p)=\frac{\exp(z_1)}{\exp(z_0)+\exp(z_1)},\qquad
+s_{\mathrm{gate}}=1+(s_{\mathrm{MLP}}-1)\sqrt{q(I,p)}.
+\label{eq:gate}
+\end{equation}
+Với $s_{\mathrm{MLP}}\in[1,5]$ và $q\in[0,1]$, điểm mới vẫn ở trong miền hợp lệ và không lớn hơn điểm MLP. Nếu ITM gần 1, điểm gần như được giữ; nếu ITM thấp, điểm được kéo về 1. Cơ chế này thích hợp giảm điểm mismatch nhưng không có khả năng nâng điểm của một ảnh tốt bị MLP đánh giá thấp.
+
+\medskip
+Luật căn bậc hai được chọn trong giai đoạn train/validation của đợt PR. Đợt đó sử dụng head tái huấn luyện local, khác tệp head đã review của pipeline gốc. Web sau tích hợp dùng head gốc kết hợp BLIP; vì vậy số liệu của head tái huấn luyện không được gán trực tiếp cho toàn bộ phiên bản phục vụ web.
+
+\medskip
+Các thí nghiệm khác khảo sát đặc trưng tương tác/hybrid và các cặp âm tổng hợp từ train. Đặc trưng interaction nối cosine, tích từng phần tử $\mathbf t\odot\mathbf v$ và chênh lệch tuyệt đối $|\mathbf t-\mathbf v|$, tạo 1.025 chiều. Hybrid nối thêm hai vector gốc, tạo 2.049 chiều. Chỉ cosine có một chiều. Cách xây dựng này cung cấp tương tác trực tiếp thay vì yêu cầu head tự suy ra toàn bộ từ phép nối.
+
+\medskip
+Cặp âm ghép ảnh với prompt khác nhóm, có điều kiện tương đồng văn bản nhỏ hơn 0,5 và gán mục tiêu 1. Nhãn này là giả định giám sát yếu: khác prompt không bảo đảm ảnh hoàn toàn không phù hợp. Các tỷ lệ 10\%, 25\% và 50\% cùng ba seed được khảo sát, sau đó đánh giá thêm ensemble trung bình đều ba head. Toàn bộ phần này được xem là thăm dò, không dùng nhãn tổng hợp làm ground truth của con người.
+
+\section{Giao thức đo lường và nguồn nhãn ngoài}\label{sec:protocol}
+Sai số hồi quy trên $n$ mẫu được định nghĩa:
+\begin{equation}
+\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|,\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.
+\label{eq:errors}
+\end{equation}
+MAE dễ diễn giải trên thang 1--5, còn RMSE nhấn mạnh sai số lớn. Cosine chưa được hiệu chỉnh về thang nhãn nên không được tính MAE/RMSE trong bảng đối chứng.
+
+\medskip
+Spearman được tính bằng tương quan Pearson giữa các thứ hạng, dùng hạng trung bình khi có giá trị bằng nhau:
+\begin{equation}
+\rho_s=\mathrm{corr}\bigl(\mathrm{rank}(\mathbf y),
+\mathrm{rank}(\widehat{\mathbf y})\bigr).
+\label{eq:spearman}
+\end{equation}
+Nếu một dãy là hằng số, mẫu số bằng không và kết quả không xác định. Vì vậy Mean baseline có Spearman N/A, không phải 0.
+
+\medskip
+Với tập cặp $\mathcal P$ gồm hai ảnh cùng prompt và chênh nhãn ít nhất 0,5, độ chính xác so sánh cặp là:
+\begin{equation}
+A_{\mathrm{pair}}=\frac{1}{|\mathcal P|}
+\sum_{(i,j)\in\mathcal P}
+\mathbb{1}\left[(y_i-y_j)(\hat y_i-\hat y_j)>0\right].
+\label{eq:pairwise}
+\end{equation}
+Trong đó $\mathbb{1}$ là hàm chỉ thị. Dự đoán hòa được tính là không đúng theo giao thức hiện có. Do đó baseline hằng số có accuracy bằng 0; kết quả này phụ thuộc quy ước hòa, không phải một tính chất phổ quát của mọi metric ranking.
+
+\medskip
+External20 gồm 20 ảnh mới do người dùng khai báo tạo bằng Muse AI với prompt đã cung cấp. Hồ sơ có bảng chấm mang tên Hoan, Huy và An; tính độc lập giữa các lượt chấm chưa được xác minh. Sau đánh giá đầu, tập này đã hỗ trợ quá trình chọn cải tiến nên không còn là kiểm chứng ngoài độc lập cho các ứng viên về sau.
+
+\medskip
+Bộ v2 gồm 20 ảnh khác, được kiểm tra bằng prompt gốc, prompt thay một chi tiết và prompt không liên quan. Bảng nhãn đi kèm được người dùng xác nhận là AI/mô phỏng; nghiên cứu không tính MAE với bảng đó để suy ra chất lượng đối với người chấm. Kiểm tra thứ tự kỳ vọng chỉ đo hành vi khi thay prompt.
+
+\medskip
+Test GenAI-Bench gốc được đánh giá ngày 27/10/2026, sau đó các phương án mới tiếp tục được đánh giá trên cùng tập. Báo cáo giữ kết quả theo từng đợt nhưng công khai lịch sử này. Việc mỗi script chỉ chạy một lần không khiến tập test trở lại trạng thái chưa từng được quan sát trong toàn bộ quá trình phát triển.

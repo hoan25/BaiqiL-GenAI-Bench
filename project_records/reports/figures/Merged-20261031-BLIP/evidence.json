@@ -1,0 +1,83 @@
+{
+  "source_commit": "f22ee40",
+  "scope": "real_merged_CLIP_MLP_BLIP_smoke_not_release",
+  "steps": [
+    {
+      "name": "01-apple",
+      "prompt": "A red apple on a white plate.",
+      "model_version": "mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d",
+      "item": {
+        "score": 4.068936395478102,
+        "cosine": 0.33589789271354675,
+        "mlp": 4.072925567626953,
+        "itm": 0.9974053502082825,
+        "gated": true,
+        "index": 0,
+        "rank": 1
+      },
+      "elapsed_ms": 2713.57
+    },
+    {
+      "name": "02-car-bicycle",
+      "prompt": "A red bicycle parked in front of a white house.",
+      "model_version": "mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d",
+      "item": {
+        "score": 1.2555159302362722,
+        "cosine": 0.1759115308523178,
+        "mlp": 4.662652015686035,
+        "itm": 0.004866812843829393,
+        "gated": true,
+        "index": 0,
+        "rank": 1
+      },
+      "elapsed_ms": 2391.07
+    },
+    {
+      "name": "03-vietnamese",
+      "prompt": "Một chiếc xe đạp đỏ trước ngôi nhà trắng.",
+      "model_version": "mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d",
+      "item": {
+        "score": 4.085477828979492,
+        "cosine": 0.18908318877220154,
+        "mlp": 4.085477828979492,
+        "itm": null,
+        "gated": false,
+        "warning": "Prompt không phải tiếng Anh; chưa kiểm tra khớp prompt, điểm chỉ từ mô hình hồi quy.",
+        "index": 0,
+        "rank": 1
+      },
+      "elapsed_ms": 345.94
+    },
+    {
+      "name": "04-two-oranges",
+      "prompt": "Exactly two oranges on a blue ceramic plate. No other fruit. Overhead photograph.",
+      "model_version": "mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d",
+      "item": {
+        "score": 3.896513564933133,
+        "cosine": 0.34345537424087524,
+        "mlp": 3.8970682621002197,
+        "itm": 0.9996170997619629,
+        "gated": true,
+        "index": 0,
+        "rank": 1
+      },
+      "elapsed_ms": 2162.54
+    },
+    {
+      "name": "05-three-oranges",
+      "prompt": "Exactly three oranges on a blue ceramic plate. No other fruit. Overhead photograph.",
+      "model_version": "mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d",
+      "item": {
+        "score": 3.784130779031259,
+        "cosine": 0.3462449908256531,
+        "mlp": 3.784883737564087,
+        "itm": 0.9994593262672424,
+        "gated": true,
+        "index": 0,
+        "rank": 1
+      },
+      "elapsed_ms": 2102.04
+    }
+  ],
+  "status": "PASS_RUNTIME_NOT_QUALITY_ACCEPTANCE"
+}

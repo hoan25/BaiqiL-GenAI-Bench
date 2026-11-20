@@ -1,5 +1,7 @@
 # Kế hoạch viết báo cáo
 
+> **Bản lịch sử, đã được thay thế ngày 31/10/2026.** Dùng [kế hoạch báo cáo học thuật hiện hành](../REPORT_PLAN.md). Nội dung dưới đây được giữ để tham khảo lịch sử; trạng thái external20, holdout và mô hình chưa cập nhật theo các thực nghiệm mới.
+
 ## 1. Mục tiêu và phạm vi
 
 Đề tài: **Hệ thống hội thoại đánh giá mức độ phù hợp giữa mô tả (prompt) và ảnh bằng CLIP, Regression và Ranking Learning**.

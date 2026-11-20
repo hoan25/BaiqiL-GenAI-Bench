@@ -464,6 +464,82 @@ Log cài: `reports/results/G0_torch_install.log`, `G0_dependencies_install.log` 
 - Regression/Kaggle runner/trainingCLI:14PASS,1SKIP(CUDA thật),20,20s. Không có tiến trình train đang chạy; chưa chạy GPU thật, chưa tạo gói Kaggle mới, chưa push. Không khẳng định GPU cải thiện chất lượng hoặc hoàn tất yêu cầu GPU.
 - Người dùng chuyển sang yêu cầu sắp xếp source và hồ sơ; giữ các thay đổi GPU chưa commit, không triển khai lên web. Sau sắp xếp, phần còn lại của yêu cầu GPU là kiểm CUDA thật và chuẩn bị handoff Kaggle.
 
+## 2026-10-31 — Kiểm GitHub đã merge và chạy bản mới
+
+- User yêu cầu kiểm PR đã merge/tải chạy. Remote main=f22ee4034626fb37be2dd97caee6da7934073a16, mergePR#1 itm-gate. Clone riêng .cache/github-merged-20261031; root ởa33c9e3 và2file data người dùng đang sửa giữ nguyên. Không reset/pull ghi đè.
+- Clone pytest156PASS/1SKIP CUDA/99,32s. Sửa một lỗi encoding subprocess **chỉ file test trong clone**;4test liên quan PASS25,77s sau fix. npmci20packages offline; frontend buildPASS1,63s. Python dùng môi trường workspace hiện có, không phải clean install.
+- User cho phép tải BLIP Salesforce/blip-itm-base-coco;7file/revision/hash đúng receipt. Evidence BLIP_download_20261031.json. Không tải dataset hoặc chạy holdout/training.
+- Web mới đang chạy code từ clone với MLP reviewed+BLIP CPU thật, version mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d. Browser5ca PASS,5screenshot+gallery/evidence tại project_records/reports/figures/Merged-20261031-BLIP. Ôtô/promptxeđạp4,662652→1,255516; tiếng Việt bỏ gate có cảnh báo;2cam/3cam vẫn điểm cao, không gọi qualityDONE.
+- Biên bản chi tiết project_records/reports/results/G7_merged_run_20261031.md. Metrics UI vẫn baseline, chưa hiển thị metric fused riêng. Bộ v2 mô phỏng không dùng nghiệm thu. Web127.0.0.1:5173, logs .cache/merged-web-20261031. Source ứng dụng đúng merge; test encoding fix chưa commit/push. Bước tiếp theo: review/đánh giá external20 và metrics gate, không tự mở lại holdout.
+
+## 2026-10-31 — Kế hoạch báo cáo học thuật cuối kỳ
+
+- Theo yêu cầu người dùng, tạo `project_records/REPORT_PLAN.md`: tên đề tài đề xuất, RQ1–RQ3, đề cương sáu chương khoảng 30–40 trang, phương pháp, bảng/hình, bản đồ bằng chứng, thứ tự viết và checklist. Phân công Hoan/Huy/An chỉ là đề xuất.
+- Đánh dấu `project_records/result/PLAN_BAO_CAO.md` là bản lịch sử và dẫn sang kế hoạch mới. Giữ kế hoạch phát triển gốc và các bằng chứng thực nghiệm.
+- Đối chiếu Git status, danh sách artifact và hồ sơ đã đọc. Nêu rõ head gốc/PR/web khác nhau, nhãn v2 mô phỏng, lịch sử dùng lại test/external20, CPU/GPU thực tế và giới hạn gate. Không nâng trạng thái nghiệm thu hoặc tuyên bố cải thiện có ý nghĩa thống kê.
+- Lệnh kiểm tra: `git status --short`, liệt kê results ở root và clone; kiểm tra UTF-8, cấu trúc đề cương và liên kết chuyển hướng bằng Python. Không chạy lại ML/E2E vì chỉ thay tài liệu; không commit/push.
+- Một lần apply_patch thay toàn file bằng delete/add cùng đường dẫn bị từ chối trước khi ghi; chuyển sang tạo kế hoạch hiện hành ở cấp project_records và giữ bản cũ có cảnh báo.
+- Bước tiếp theo: chốt thông tin môn/mẫu báo cáo, tập hợp bằng chứng gate từ clone vào hồ sơ bền vững với checkpoint/commit/checksum, rồi viết chương 3. Chưa viết bản báo cáo đầy đủ; chưa xác minh danh mục tài liệu học thuật mới.
+
+## 2026-10-31 — Soạn báo cáo học thuật LaTeX tiếng Việt
+
+- Đã đọc writing_guidelines.md cùng kế hoạch/test/nhật ký và đối chiếu source, artifact, Git status. Người dùng xác nhận tự bổ sung logo/thông tin bìa sau; tạo ảnh giữ chỗ logo.png, phenikaa_template_cover.tex và metadata.tex, không giả mẫu trường chính thức.
+- Tạo project_records/academic_report/: main.tex report 12pt, Times New Roman/fallback, lề theo yêu cầu, giãn dòng 1,5, phần đầu số La Mã; sáu chương nội dung, tóm tắt, phân công dự kiến, thuật ngữ, phụ lục, BibTeX IEEEtran. Đã mở nguồn chính để đối chiếu 13 tài liệu tham khảo; SOURCES_VERIFIED.md lưu URL.
+- Viết chi tiết QA, định danh cặp, group split bằng hash, trích đặc trưng frozen, scaler train-only, Ridge, MLP full-batch/Adam/MSE/early stopping, artifact và BLIP gate. Giữ rõ lịch sử test/external20, nhãn v2 mô phỏng, khác head gốc/PR/web và CPU/GPU thực tế.
+- Thêm code/scripts/capture_report.mjs; chụp ba ca thực bằng Playwright ở model mlp-b8dba09efa0e-gate_sqrt-bed8ad38cb2d: táo 4,068936; ô tô/prompt xe đạp 1,255516; hai cam/prompt ba cam 3,784131. PASS, lưu JSON API và screenshot toàn trang/vùng prompt-kết quả trong figures/. Đã xem ảnh mismatch toàn trang và ca đếm trích vùng.
+- Thêm code/scripts/build_report_assets.py: sao lưu 14 artifact với SHA-256, giữ quy định viết, dựng bảng từ JSON và hai biểu đồ PDF vector từ kết quả thật. Ảnh PNG có 300 DPI và đủ pixel cho khổ in. Lỗi BOM CSV ban đầu đã sửa bằng utf-8-sig; chạy lại PASS. Không sửa ratings, không train hoặc mở lại holdout.
+- Thêm code/scripts/validate_report.py: kiểm input, label/ref, citation, environment, caption, thứ tự tham chiếu hình/bảng, tệp ảnh, DPI và checksum; đóng ZIP kiểm CRC. Kết quả static PASS; 7 hình, 10 bảng, 13 nguồn được trích dẫn. Gói project_records/PromptAlign_Overleaf.zip tự chứa source/hình/bằng chứng, README hướng dẫn XeLaTeX.
+- Tải Tectonic portable vào .cache/report-tools và công cụ matplotlib/PyMuPDF vào thư mục dependency riêng, không đổi venv ML. Lệnh biên dịch Tectonic đã bị automatic approval review từ chối trước khi chạy do hết usage limit của cơ chế duyệt; không phải kết luận hành động không an toàn. Không thử vượt qua chặn. PDF compile/Overleaf/visual layout: BLOCKED hoặc NOT RUN, ghi rõ trong README/VALIDATION.json; không tuyên bố có PDF đã biên dịch.
+- Một số lệnh patch lỗi cú pháp/ngữ cảnh bị từ chối trước ghi, đã áp dụng lại bản sửa hợp lệ. Source và hồ sơ chưa commit/push. Kế hoạch báo cáo 30–40 trang là mục tiêu, chưa xác minh số trang khi chưa có PDF.
+- Bước tiếp theo: upload ZIP lên Overleaf, chọn main.tex + XeLaTeX, biên dịch và xử lý lỗi/cảnh báo nếu có; kiểm PDF trực quan, điền bìa và xác nhận phân công. Không cần chạy lại huấn luyện để hoàn thiện báo cáo.
+
+## 2026-10-31 — Tham khảo bài mẫu, lập kế hoạch sửa và xử lý lỗi Overleaf (đang kiểm)
+
+- Đọc ZIP báo_cáo.zip từ Downloads bằng zipfile, chỉ đọc nội dung; không chạy generate_figures.py của bài mẫu. Lưu outline và checksum trong reports/results/REPORT_REFERENCE_REVIEW_20261031.json.
+- Tạo REPORT_REVISION_PLAN.md: sáu chương theo mẫu, tách tổng quan/lý thuyết, chương tiếp theo gồm các giai đoạn với quá trình–vấn đề–giải pháp–kết quả; kế hoạch hình toàn trang và cổng kiểm PDF. REPORT_PLAN.md dẫn sang bản điều chỉnh. Tái cấu trúc nội dung toàn diện còn là bước kế tiếp, không đánh dấu hoàn tất.
+- Giữ ZIP cũ ở PromptAlign_Overleaf_before_revision.zip. Sửa build_report_assets.py tạo nguyên tabular trong file con, sửa chương 5 input ngoài alignment để xử lý lỗi bottomrule/noalign trong ảnh người dùng. Bổ sung validator từ chối input nằm trong tabular.
+- Thay ba hình đang chèn bằng ảnh _full.png, giữ cảnh báo/prompt/ảnh/điểm. capture_report.mjs bỏ việc chụp crop cho lần tiếp theo. Bỏ đoạn mô tả chi tiết công cụ hỗ trợ soạn thảo trong phụ lục; giữ provenance dữ liệu và nhãn mô phỏng.
+- Static PASS sau sửa, chưa coi là compile PASS. Lần này escalation biên dịch được duyệt; Tectonic chưa có bundle, endpoint relay/direct timeout. Đã dùng mirror chính thức data1b, index 1,3MB và HTTP range cache local để tránh tải toàn bundle 2,88GB. Quá trình đang tải gói/ngắt từ và tạo format; không thay dependency ML.
+- Tiến trình đang chạy: compile_report.py exec session 4325; prefetch_tex.py session 76058. Log .cache/report-tools/compile-academic_report.txt. Script check_report_pdf.py sẵn sàng kiểm đủ nội dung và render trang khi có PDF. Cần cập nhật kết quả cuối trước bàn giao; chưa tuyên bố PDF đầy đủ.
+
+## 2026-11-01 — Ghép bìa và logo người dùng cung cấp
+
+- Đọc 00_cover.tex từ Downloads, thay đề tài SRS bằng ReportTitle của PromptAlign; bỏ đường dẫn final_report/figures, dùng logo.png trong gói. Sao chép nguyên ảnh pka_logo.png, không sửa ảnh nguồn. Thêm TikZ calc cho khung, đặt lề riêng và restoregeometry sau titlepage.
+- Điền metadata theo xác nhận: Nguyễn Như Hoàn / 23010001; Nguyễn Quang Huy / 23010454; Đỗ Văn An / 23010189. Bảng phân công dùng họ tên đầy đủ, vẫn ghi phân công dự kiến. Tên giảng viên của bài mẫu không tự áp dụng; học phần, lớp và giảng viên còn chỗ điền.
+- File sửa: main.tex, metadata.tex, phenikaa_template_cover.tex, logo.png, frontmatter/contribution.tex, chapters/appendix.tex, README.md. Không thay dữ liệu/mô hình hoặc các bản giải nén người dùng đã có.
+- compile_report.py PASS exit 0; check_report_pdf.py PASS: 39 trang, không lỗi LaTeX/ref/citation/overfull; 2 underfull cũ ở phụ lục. Xem trực quan trang 1 và 3: logo/khung/họ tên/MSSV đúng, bìa gọn một trang, không số trang; trang phân công có số La Mã i. validate_report.py PASS, ZIP CRC PASS. Không chạy lại ML tests.
+- Bằng chứng: academic_report/BUILD_CHECK.json, VALIDATION.json, reports/figures/cover_checked_20261101.png. Bàn giao mới PromptAlign_Overleaf_cover_20261101.zip và PromptAlign_report_cover_20261101.pdf; giữ bản fixed cũ. Overleaf trực tiếp NOT RUN, dùng main.tex + XeLaTeX.
+- Tiếp theo: P2/P3 của REPORT_REVISION_PLAN; thông tin học phần/giảng viên/lớp và phân công thật cần hoàn thiện trước nộp.
+
+## 2026-11-01 — Xác nhận giảng viên và lớp học phần
+
+- Người dùng cung cấp Phạm Tiến Lâm; Học máy nâng cao-1-1-26(N01). Điền metadata: giảng viên Phạm Tiến Lâm, học phần Học máy nâng cao, lớp giữ nguyên chuỗi người dùng. Không tự bổ sung học hàm/học vị.
+- Cập nhật ghi chú phụ lục và README, biên dịch lại PASS exit 0; check_report_pdf PASS 39 trang, không lỗi/tràn lề; xem bìa đúng thông tin và không vượt khung. Static/ZIP CRC PASS. Hai underfull cũ không đổi; Overleaf trực tiếp NOT RUN.
+- Cập nhật PromptAlign_Overleaf_cover_20261101.zip, PromptAlign_report_cover_20261101.pdf và ảnh cover_checked_20261101.png. Tiếp theo vẫn P2/P3 kế hoạch biên tập; phân công thật chưa xác nhận.
+
+## 2026-11-01 — Kế hoạch thuyết trình học phần
+
+- Tạo PRESENTATION_PLAN.md theo yêu cầu: giả định 15 phút trình bày + 5 phút hỏi đáp, 15 slide chính và 6 dự phòng; nội dung, thông điệp, hình/nguồn, thời lượng và phân công thuyết trình đề xuất Hoàn/Huy/An.
+- Có tiến trình thực hiện, vấn đề/giải pháp, mô hình thực sự được train, kết quả gốc và gate tách biệt, external20 và ca lỗi đếm, demo 120 giây với phương án dự phòng; hướng rút gọn 10 phút. Giữ đúng CPU/GPU, nguồn nhãn và giới hạn dùng lại test.
+- Đối chiếu chương kết quả, metadata, kế hoạch chỉnh báo cáo và Git status. Kiểm cấu trúc: 15 dòng slide, lịch 900 giây, UTF-8 và đường dẫn nguồn chính tồn tại PASS. Không chạy lại ML hoặc web chỉ để lập plan.
+- Chưa tạo file slide/video, chưa rehearsal và chưa kiểm lại server. Tiếp theo: dựng slide theo plan, chuẩn bị ca so sánh và chạy thử có bấm giờ. Việc tái cấu trúc báo cáo P2/P3 vẫn còn theo REPORT_REVISION_PLAN.
+
+## 2026-11-01 — Soạn slide Beamer cho Overleaf
+
+- Tạo presentation/main.tex, assets/, sources/, README.md, SPEAKER_NOTES.md và code/scripts/check_slides.py. Gồm 15 slide chính + 6 hỏi đáp + 1 ảnh demo dự phòng, khổ 16:9, tiếng Việt; dùng logo/thành viên/học phần đã xác nhận. Ghi chú có thời lượng và phân công nói, không suy diễn đóng góp thực tế.
+- Dùng số liệu/bảng/biểu đồ đã có; phân biệt test gốc, head PR, web và external20. Ảnh web nguyên trang từ bằng chứng 31/10, ghi rõ kết quả ghi trước. Không chạy lại training/test hoặc giả demo live. Chưa rehearsal/chụp ca so sánh nhiều ảnh mới.
+- Biên dịch Tectonic/XeTeX PASS exit 0, 22 trang. Ban đầu sửa font hệ thống không tìm thấy bằng font TeX Gyre Heros gọi qua tên tệp, ký tự underscore nguồn, khoảng cách slide 8 và phần nguồn bị Beamer hiểu nhầm thành phụ đề. Kiểm trực quan mọi trang qua 4 ảnh tổng quan, xem riêng trang sửa 16/21.
+- check_slides.py PASS: 22 trang, 16:9, không lỗi LaTeX, không thiếu glyph, không overfull; ZIP CRC PASS. Giải nén ZIP độc lập tại .cache/report-tools/slides-package-check và biên dịch PASS 22 trang. Overleaf trực tiếp NOT RUN.
+- Bằng chứng presentation/BUILD_CHECK.json; .cache/report-tools/compile-presentation.txt; compile-slides-package-check.txt; ảnh kiểm tại .cache/report-tools/slides-review/. Bàn giao PromptAlign_Slides.pdf và PromptAlign_Slides_Overleaf.zip, kèm ghi chú SPEAKER_NOTES.md.
+- Tiếp theo: rehearsal có bấm giờ, kiểm web đúng phiên bản trước demo và chuẩn bị ca so sánh nếu dùng. Kế hoạch biên tập báo cáo P2/P3 vẫn còn, không coi tạo slide là hoàn tất báo cáo.
+
+## 2026-11-02 — Đổi màu tiêu đề và bỏ chữ chân slide
+
+- Theo yêu cầu, sửa presentation/main.tex: thanh tiêu đề nền xanh navy #18316B, chữ trắng; bỏ dòng PromptAlign AI | Học máy nâng cao ở footline, giữ số trang. Tiêu đề trang mở đầu cũng dùng nền xanh/chữ trắng.
+- Biên dịch Tectonic/XeTeX PASS exit 0; chạy từ code/ `../.venv/Scripts/python.exe -X utf8 scripts/check_slides.py` PASS: 22 trang, không lỗi/thiếu glyph/overfull, ZIP CRC PASS. Xem đủ 22 trang qua ảnh tổng quan sau thay đổi.
+- Cập nhật PromptAlign_Slides.pdf, PromptAlign_Slides_Overleaf.zip và presentation/BUILD_CHECK.json. Không sửa nội dung hoặc chạy lại test ML. Overleaf trực tiếp NOT RUN; vẫn chọn main.tex + XeLaTeX.
+- Tiếp theo: rehearsal/demo theo kế hoạch; tái cấu trúc báo cáo P2/P3 vẫn chưa hoàn tất.
+
 ## Mẫu ghi cho nhóm công việc tiếp theo
 
 - Ngày / giai đoạn / nhiệm vụ:
@@ -475,3 +551,17 @@ Log cài: `reports/results/G0_torch_install.log`, `G0_dependencies_install.log` 
 - Trạng thái nghiệm thu (PASS / FAIL / BLOCKED / NOT RUN):
 - Review còn thiếu:
 - Nhiệm vụ chưa nghiệm thu đầu tiên và bước tiếp theo:
+
+## 2026-11-01 — Hoàn tất sửa kỹ thuật và kiểm gói báo cáo
+
+- Tiếp tục từ checkpoint biên dịch, không chạy lại training/test mô hình. Giữ nguyên các thay đổi dữ liệu của người dùng và thư mục PromptAlign_Overleaf đã giải nén trước đó.
+- Kế hoạch chỉnh nội dung: `project_records/REPORT_REVISION_PLAN.md`, dựa trên cấu trúc bài mẫu người dùng gửi. Vòng tái cấu trúc toàn bộ chương vẫn PLANNED; không coi sửa lỗi PDF là hoàn tất biên tập.
+- Sửa bảng trong `academic_report/tables/` thành tabular hoàn chỉnh và input ngoài alignment; cập nhật generator/validator. Ba hình giao diện dùng ảnh toàn trang. Bỏ mô tả cụ thể công cụ hỗ trợ soạn thảo; giữ nguồn nhãn/dữ liệu đúng thực tế.
+- Sửa định dạng checksum ở appendix để không tràn lề. Cập nhật README, thêm `code/scripts/check_report_pdf.py`. Phép kiểm tiêu đề bỏ khoảng trắng khi so khớp vì PDF extractor ghép một số từ tiếng Việt; đã đối chiếu nội dung và hình trang thực tế.
+- Lệnh `.venv/Scripts/python.exe -X utf8 .cache/report-tools/compile_report.py`: PASS exit 0, Tectonic 0.17.0/XeTeX. PDF 39 trang; không lỗi LaTeX, không ref/citation thiếu, không overfull. Hai underfull tại phụ lục đã xem và chấp nhận về bố cục. Cảnh báo UTF-8 trong package algorithm2e không sinh lỗi thiếu glyph nội dung. Font Times New Roman được đọc từ Windows; Overleaf có fallback TeX Gyre Termes.
+- `check_report_pdf.py`: PASS exit 0, đủ tiêu đề chương, tài liệu tham khảo, phụ lục và các metric kiểm tra. Xem trực quan các trang PDF 24, 27, 31, 32, 38, 39: bảng/biểu đồ, ba screenshot toàn trang và phụ lục không bị cắt/tràn. Không tuyên bố đã đọc duyệt từng câu toàn báo cáo.
+- `validate_report.py`: PASS exit 0, 18 file TeX, 13 tài liệu đều được trích, 65 nhãn, 26 tham chiếu, 7 hình, 10 bảng; ZIP CRC PASS.
+- Giải nén ZIP vào `.cache/report-tools/zip-verify-20261101`, biên dịch độc lập: PASS exit 0, PDF 39 trang, kiểm nội dung PASS. Sau cập nhật README/metadata kiểm tra, đối chiếu toàn bộ đầu vào TeX/Bib/ảnh/evidence với bản đã biên dịch: trùng khớp.
+- Bằng chứng: `academic_report/BUILD_CHECK.json`, `VALIDATION.json`, `reports/results/REPORT_PACKAGE_CHECK_20261101.json`; log tại `.cache/report-tools/compile-academic_report.txt` và `compile-zip-verify-20261101.txt`.
+- Bàn giao: `project_records/PromptAlign_Overleaf_fixed_20261101.zip`, `project_records/PromptAlign_report_checked_20261101.pdf`. Overleaf trực tiếp NOT RUN; hướng dẫn chọn main.tex và XeLaTeX trong project mới.
+- Tiếp theo: P2/P3 trong REPORT_REVISION_PLAN — tách tổng quan/lý thuyết, tổ chức chương triển khai theo các giai đoạn, bổ sung vấn đề–giải pháp–kết quả và hình luồng so sánh. Sau biên tập phải biên dịch/kiểm PDF lại. Logo, thông tin bìa và phân công thật chờ người dùng điền theo quyền đã cấp.

@@ -10,6 +10,7 @@
 - Nếu sắp dừng phiên, ghi checkpoint sớm; không dựa vào khả năng ghi thêm sau khi quota đã hết. Khi tiếp tục, đối chiếu cả thay đổi chưa ghi nhật ký.
 - Không tự commit/push, tải toàn bộ dataset hoặc checkpoint lớn. Không ghi đè dữ liệu/checkpoint có sẵn.
 - Ngoại lệ đã được người dùng cho phép ngày 2026-10-19: tải CLIP để tiếp tục G0. Lưu checkpoint trong `.cache/` được Git ignore và ghi revision/checksum; không hỏi lại quyền tải CLIP đã cấp.
+- Ngoại lệ được người dùng cho phép ngày 2026-10-31: tải Salesforce/blip-itm-base-coco đúng revision/checksum trong PR #1 vào .cache/ để chạy bản vừa merge; không hỏi lại quyền này.
 - Người dùng đã yêu cầu cập nhật code lên GitHub theo luồng VS Code → GitHub → Kaggle → VS Code. Commit/push source phục vụ yêu cầu này đã được cho phép; phải dùng đúng repository người dùng chỉ định, không push checkpoint, dataset, môi trường hoặc token.
 - Hai file kế hoạch ở thư mục gốc là nguồn tham chiếu; không tạo bản sao trong docs dễ lệch nội dung.
 
