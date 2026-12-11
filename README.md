@@ -156,21 +156,7 @@ Kaggle Dataset (GenAI-Bench)
 - [PROJECT_PLAN.md](project_records/PROJECT_PLAN.md) — kế hoạch và gate G0–G7
 - [TEST_PLAN.md](project_records/TEST_PLAN.md) — kế hoạch kiểm thử chi tiết
 - [PROGRESS.md](project_records/docs/PROGRESS.md) — nhật ký tiến độ đầy đủ
-- [SCORING_AND_TRAINING.md](project_records/docs/SCORING_AND_TRAINING.md) — rubric chấm điểm và lịch sử training
-- [WEB_LOCAL.md](project_records/docs/WEB_LOCAL.md) — hướng dẫn chạy web local và rollback
 - [REORGANIZATION.md](project_records/REORGANIZATION.md) — cấu trúc thư mục và đường dẫn
 
 ---
 
-## Trạng thái hiện tại
-
-| Mốc | Trạng thái |
-|-----|-----------|
-| G0 — Bootstrap, môi trường, CI Kaggle | ✅ PASS (local + Kaggle) |
-| G1 — QA dữ liệu full 9.598 cặp | ✅ PASS |
-| G2 — Trích xuất embedding CLIP | ✅ PASS |
-| G3 — Huấn luyện Ridge/MLP, chọn model | ✅ PASS (MLP seed42) |
-| G4 — Backend HTTP + acceptance tests | ✅ PASS |
-| G5 — Frontend E2E browser tests | ✅ PASS |
-| G6 — Optional extensions | ⬜ NOT RUN |
-| G7 — Holdout, external eval, UAT/release | 🔄 IN PROGRESS |
